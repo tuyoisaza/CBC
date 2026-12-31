@@ -14,7 +14,11 @@ export const INTEGRATION_PROVIDERS: IntegrationProvider[] = [
   { id: 'resend', label: 'Resend', description: 'Proveedor alternativo de correo transaccional.', fields: [secret('RESEND_API_KEY', 'API key'), text('RESEND_FROM_EMAIL', 'Remitente')] },
   { id: 'anthropic', label: 'Anthropic', description: 'Modelos de IA de Claude.', fields: [secret('ANTHROPIC_API_KEY', 'API key')] },
   { id: 'openai', label: 'OpenAI', description: 'Modelos de IA de OpenAI.', fields: [secret('OPENAI_API_KEY', 'API key')] },
-  { id: 'facturapi', label: 'Facturapi', description: 'Emisión de facturas electrónicas.', fields: [secret('FACTURAPI_KEY', 'API key')] },
+  { id: 'cfdi-express-test', label: 'CFDI Express · Pruebas', description: 'Solo simulación. No emite comprobantes fiscales ni sustituye Facturapi.', fields: [
+    secret('CFDI_EXPRESS_TEST_KEY', 'Clave de pruebas', 'Solo sk_test_. No uses la clave de producción.'),
+    secret('CFDI_EXPRESS_TEST_MERCHANT', 'ID del emisor de prueba', 'Opcional si solo hay un emisor con certificado vigente en Test.'),
+  ] },
+  { id: 'facturapi', label: 'Facturapi', description: 'Proveedor distinto de CFDI Express. No pegues aquí claves de CFDI Express.', fields: [secret('FACTURAPI_KEY', 'API key')] },
   { id: 'r2', label: 'Almacenamiento R2', description: 'Archivos e imágenes del catálogo.', fields: [text('CLOUDFLARE_R2_ACCOUNT_ID', 'ID de cuenta'), secret('CLOUDFLARE_R2_ACCESS_KEY', 'Access key'), secret('CLOUDFLARE_R2_SECRET_KEY', 'Secret key'), text('CLOUDFLARE_R2_BUCKET', 'Bucket'), text('NEXT_PUBLIC_R2_PUBLIC_URL', 'URL pública de archivos', 'Dirección HTTPS pública del bucket.')] },
 ]
 

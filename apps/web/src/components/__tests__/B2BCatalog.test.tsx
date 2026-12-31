@@ -9,6 +9,7 @@ import { CotizadorWizard } from '@/app/cotizar/components/CotizadorWizard'
 import { submitQuote } from '@/app/cotizar/actions/submitQuote'
 import type { CatalogEntry } from '@/lib/extra-catalog'
 
+vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh: vi.fn() }) }))
 vi.mock('@/app/cotizar/actions/submitQuote', () => ({ submitQuote: vi.fn().mockResolvedValue({ quoteId: 'q1', quoteCode: 'CBC-Q-1' }) }))
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); vi.clearAllMocks() })
 const entry: CatalogEntry = { id: 'filters', slug: 'filtros-100', kind: 'extra', name: 'Filtros de café', shortDescription: 'Compatibles con V60', description: 'Descripción larga\nSegundo párrafo.', images: ['/one.jpg', '/two.jpg'], features: [], price: 139.2, unitLabel: 'paquete', unitsPerPack: 100, minQty: 5, sellableStandalone: true, allowedForRush: true }

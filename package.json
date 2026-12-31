@@ -1,6 +1,6 @@
 {
   "name": "cbc-monorepo",
-  "version": "1.6.83",
+  "version": "1.6.85",
   "private": true,
   "packageManager": "pnpm@11.0.9",
   "scripts": {

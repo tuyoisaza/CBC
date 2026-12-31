@@ -1,3 +1,11 @@
+## v1.6.85 — 2026-12-31
+
+- Support grouped kit charges and automatic sandbox issuer selection with encrypted credentials in CBC.
+
+## v1.6.84 - 2026-12-31
+
+- Add a superadmin-only CFDI Express sandbox flow for saved quotes, with preview, explicit confirmation and duplicate protection. Keep Facturapi separate.
+
 ## v1.6.83 — 2026-11-12
 
 - Add the official transparent logo and document its location and use in the brand book.

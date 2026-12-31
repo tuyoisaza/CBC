@@ -27,7 +27,7 @@ export function GenerateCfdiButton({ orderId }: { orderId: string }) {
       disabled={loading}
       className="rounded-md bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground hover:bg-primary/90"
     >
-      {loading ? 'Generando...' : 'Generar CFDI'}
+      {loading ? 'Generando...' : 'Generar CFDI con Facturapi'}
     </button>
   )
 }

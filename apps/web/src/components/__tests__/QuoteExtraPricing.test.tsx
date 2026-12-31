@@ -3,6 +3,7 @@ import { afterEach, expect, it, vi } from 'vitest'
 import { CotizadorWizard } from '@/app/cotizar/components/CotizadorWizard'
 import { submitQuote } from '@/app/cotizar/actions/submitQuote'
 
+vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh: vi.fn() }) }))
 vi.mock('@/app/cotizar/actions/submitQuote', () => ({
   submitQuote: vi.fn().mockResolvedValue({ quoteId: 'quote', quoteCode: 'CBC-001' }),
 }))
