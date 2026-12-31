@@ -66,6 +66,8 @@ function validateValue(key: string, value: unknown): string {
   const entry = findIntegrationField(key)
   if (!entry || typeof value !== 'string' || value.length > 8192 || /[\r\n\x00]/.test(value)) throw new IntegrationInputError()
   const trimmed = value.trim()
+  if (key === 'CFDI_EXPRESS_TEST_KEY' && trimmed && !/^sk_test_[a-zA-Z0-9_-]+$/.test(trimmed)) throw new IntegrationInputError()
+  if (key === 'CFDI_EXPRESS_TEST_MERCHANT' && trimmed && !/^[A-Za-z0-9_-]{1,100}$/.test(trimmed)) throw new IntegrationInputError()
   if (entry.field.kind === 'boolean' && trimmed && !['true', 'false'].includes(trimmed)) throw new IntegrationInputError()
   if (key === 'CLOUDFLARE_R2_ACCOUNT_ID' && trimmed && !/^[a-fA-F0-9]{32}$/.test(trimmed)) throw new IntegrationInputError()
   if (key === 'CLOUDFLARE_R2_BUCKET' && trimmed && !/^[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]$/.test(trimmed)) throw new IntegrationInputError()

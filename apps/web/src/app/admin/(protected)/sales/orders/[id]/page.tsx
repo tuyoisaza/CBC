@@ -1,3 +1,5 @@
+import { CfdiTest } from '@/components/admin/sales/CfdiTest'
+import { requireSuperadmin } from '@/lib/superadmin'
 import { QuoteDetails } from '@/components/admin/sales/QuoteDetails'
 import { db } from '@/lib/db'
 import { notFound } from 'next/navigation'
@@ -31,6 +33,7 @@ export default async function OrderDetailPage({ params }: { params: { id: string
     },
   })
   if (!order) notFound()
+  const canTestCfdi = await requireSuperadmin().then(() => true, () => false)
 
   return (
     <div className="space-y-6 max-w-4xl">
@@ -104,6 +107,7 @@ export default async function OrderDetailPage({ params }: { params: { id: string
       </div>
 
       <QuoteDetails quote={order.quote} />
+      {canTestCfdi && <CfdiTest quoteId={order.quote.id} />}
 
       {/* CFDI section */}
       <div className="rounded-xl border border-border bg-card p-5">

@@ -1,3 +1,8 @@
+## 2026-12-31 - CFDI Express en pruebas (v1.6.84)
+
+- Candidato para revisión. Solo superadministradores, cotizaciones de ensayo, vista previa y confirmación separada. [Guía y límites](docs/CFDI-Express-pruebas.md).
+- Proveedor y base simulados en pruebas. Migración sin aplicar. Pendiente validación con cuenta y base de pruebas. Sin despliegue ni timbrado real.
+
 ## 2026-11-12 — Logo oficial de marca (v1.6.83)
 
 - El PNG oficial transparente y su guía de uso están en [docs/brand](docs/brand/brand-book.md#logo-usage-rules).

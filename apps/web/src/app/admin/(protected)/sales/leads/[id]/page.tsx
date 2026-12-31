@@ -11,6 +11,8 @@ import { CreateOrderPaymentButton } from '@/components/admin/sales/CreateOrderPa
 import { getPaymentConfig } from '@/lib/payment-config'
 import { OrderRevenueClassification } from '@/components/admin/sales/OrderRevenueClassification'
 import { QuoteEmailButton } from '@/components/admin/sales/QuoteEmailButton'
+import { CfdiTest } from '@/components/admin/sales/CfdiTest'
+import { requireSuperadmin } from '@/lib/superadmin'
 import { QuoteDetails } from '@/components/admin/sales/QuoteDetails'
 
 export const metadata = { title: 'Lead' }
@@ -30,6 +32,7 @@ export default async function LeadDetailPage({
   })
 
   if (!lead) notFound()
+  const canTestCfdi = await requireSuperadmin().then(() => true, () => false)
   const paymentConfig = await getPaymentConfig()
 
   const { customer } = lead
@@ -92,6 +95,7 @@ export default async function LeadDetailPage({
                        q.status === 'rejected' ? 'Rechazada' : q.status}
                     </span>
                     <QuoteDetails quote={q} />
+                    {canTestCfdi && <CfdiTest quoteId={q.id} />}
                     <QuoteEmailButton quoteId={q.id} email={customer.email} sentAt={q.sentAt?.toISOString() ?? null} />
                     {q.order && <Link href={`/admin/sales/orders/${q.order.id}`} className="mt-2 block text-xs text-primary hover:underline">Ver pedido</Link>}
                     {q.order && <div className="mt-3"><OrderRevenueClassification orderId={q.order.id} reason={q.order.revenueExclusionReason} /></div>}

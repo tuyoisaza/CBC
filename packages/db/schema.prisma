@@ -58,6 +58,15 @@ model Lead {
 
 // ─── Sales ────────────────────────────────────────────────────────────────────
 
+model CfdiTestRun {
+  quoteId     String   @id
+  actorId     String
+  fingerprint String
+  status      String   @default("pending")
+  providerId  String?  @unique
+  createdAt   DateTime @default(now())
+}
+
 model Quote {
   id          String    @id @default(cuid())
   quoteCode   String    @unique @default(cuid()) // CBC-Q-2025-001
