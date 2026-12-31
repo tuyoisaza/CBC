@@ -20,6 +20,7 @@ export async function getIntegrationValues(keys: readonly string[]): Promise<Rec
     const byKey = new Map(rows.map(row => [row.key, row]))
     return Object.fromEntries(fields.map(({ provider, field }) => {
       const row = byKey.get(field.key)
+      if (!row && provider.id === 'cfdi-express-test') return [field.key, undefined]
       if (!row) return [field.key, process.env[field.key]?.trim() || undefined]
       if (row.provider !== provider.id) throw new IntegrationSecretError()
       if (row.disabled) return [field.key, undefined]
@@ -42,7 +43,7 @@ export async function getIntegrationConfiguration() {
       encryptionReady: integrationEncryptionReady(),
       providers: INTEGRATION_PROVIDERS.map(provider => ({ ...provider, fields: provider.fields.map(field => {
         const row = byKey.get(field.key)
-        const envValue = process.env[field.key]?.trim()
+        const envValue = provider.id === 'cfdi-express-test' ? undefined : process.env[field.key]?.trim()
         if (row && row.provider !== provider.id) throw new IntegrationSecretError()
         const source = row ? row.disabled ? 'disabled' : 'database' : envValue ? 'environment' : 'missing'
         const configured = row ? !row.disabled && !!row.encryptedValue : !!envValue
@@ -112,6 +113,7 @@ export async function saveIntegrationConfiguration(providerId: string, payload: 
 /** Imports server configuration without sending any credential through the browser. Existing overrides/tombstones win. */
 export async function importIntegrationEnvironment(providerId: string, actor: Actor) {
   const provider = providerFor(providerId)
+  if (providerId === 'cfdi-express-test') throw new IntegrationInputError()
   if (!integrationEncryptionReady()) throw new IntegrationSecretError()
   try {
     await db.$transaction(async tx => {

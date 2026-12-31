@@ -4,6 +4,7 @@ import type { summarizeQuote } from '@/lib/cfdi-express-test'
 
 const money = (n: number) => n.toLocaleString('es-MX', { style: 'currency', currency: 'MXN' })
 export function CfdiTest({ quoteId }: { quoteId: string }) {
+  const [grouped, setGrouped] = useState(false)
   const [summary, setSummary] = useState<ReturnType<typeof summarizeQuote>>()
   const [codes, setCodes] = useState<{product: string; unit: string}[]>([])
   const [approval, setApproval] = useState('')
@@ -18,7 +19,7 @@ export function CfdiTest({ quoteId }: { quoteId: string }) {
     try {
       const res = await fetch('/api/admin/quotes/' + encodeURIComponent(quoteId) + '/cfdi-express-test', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action, codes: action === 'review' ? undefined : codes, approval: approval || undefined }),
+        body: JSON.stringify({ action, grouped, codes: action === 'review' ? undefined : codes, approval: approval || undefined }),
       })
       const data = await res.json()
       if (!res.ok) { setNotice(data.error || 'No se pudo validar.'); return }
@@ -39,12 +40,18 @@ export function CfdiTest({ quoteId }: { quoteId: string }) {
   return <details className="rounded-xl border p-4 my-3 text-sm">
     <summary className="font-semibold cursor-pointer">CFDI Express · Probar cotización</summary>
     <p className="my-3">Sin validez fiscal. Se simula pago total por transferencia (PUE · 03 · G03), no un anticipo. No se modifica el pedido.</p>
+    <label className="my-3 flex items-center gap-2">
+      <input type="checkbox" checked={grouped} disabled={busy || done} onChange={event => {
+        setGrouped(event.target.checked); setApproval(''); setSummary(undefined); setCodes([]); setNotice('')
+      }} />
+      Agrupar urgencia y envío en el precio de cada kit (total con IVA incluido)
+    </label>
     {!summary && <button type="button" className="underline" disabled={busy} onClick={() => run('review')}>Revisar importes en CBC</button>}
     {summary && <>
       <p>Solo se enviarán importes, cantidades, claves SAT y conceptos genéricos al entorno de prueba. Receptor de prueba: XENON INDUSTRIAL ARTICLES.</p>
       <fieldset disabled={busy || done}>
         {summary.lines.map((l,i) => <div key={i} className="my-3 flex flex-wrap items-end gap-3">
-          <span className="flex-1">{l.description} · {l.quantity} × {money(l.unitPrice)}</span>
+          <span className="flex-1">{l.description} · {l.quantity} × {l.unitPrice.toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 6 })} MXN sin IVA</span>
           {(['product','unit'] as const).map(field => <label key={field}>
             {field === 'product' ? 'Producto SAT' : 'Unidad SAT'}
             <input aria-label={(field === 'product' ? 'Producto ' : 'Unidad ') + l.description}

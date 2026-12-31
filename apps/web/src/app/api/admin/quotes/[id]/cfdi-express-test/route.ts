@@ -3,7 +3,7 @@ import { db } from '@/lib/db'
 import { requireSuperadmin } from '@/lib/superadmin'
 import { getIntegrationValues } from '@/lib/integration-secrets'
 import { configurationResponse as json, configurationError, readConfigurationBody } from '@/lib/configuration-http'
-import { digest, DraftError, invoicePayload, sendTest, summarizeQuote, testConfig, testInput } from '@/lib/cfdi-express-test'
+import { digest, DraftError, invoicePayload, sendTest, summarizeQuote, resolveTestConfig, testInput } from '@/lib/cfdi-express-test'
 
 export async function POST(req: NextRequest, { params }: { params: { id: string } }) {
   try {
@@ -16,9 +16,9 @@ export async function POST(req: NextRequest, { params }: { params: { id: string 
         shippingFee: true, rushFee: true, subtotal: true, iva: true, total: true },
     })
     if (!quote || /cancel|rechaz|reject/i.test(quote.status)) return json({ error: 'Cotización no disponible.' }, 404)
-    const summary = summarizeQuote(quote)
+    const summary = summarizeQuote(quote, input.data.grouped)
     if (input.data.action === 'review') return json({ summary })
-    const { key, merchant } = testConfig(await getIntegrationValues(['CFDI_EXPRESS_TEST_KEY', 'CFDI_EXPRESS_TEST_MERCHANT']))
+    const { key, merchant } = await resolveTestConfig(await getIntegrationValues(['CFDI_EXPRESS_TEST_KEY', 'CFDI_EXPRESS_TEST_MERCHANT']))
     const payload = invoicePayload(summary, merchant, input.data.codes)
     const approval = digest([quote.id, quote.updatedAt, actor.id, payload])
     const issue = input.data.action === 'issue'

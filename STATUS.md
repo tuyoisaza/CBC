@@ -1,3 +1,7 @@
+## 2026-12-31 — CFDI Express Test (v1.6.85)
+
+- La clave se guarda en Configuración. CBC permite agrupar cargos en un solo tipo de kit y detecta el emisor de prueba único. Validación externa pendiente.
+
 ## 2026-12-31 - CFDI Express en pruebas (v1.6.84)
 
 - Candidato para revisión. Solo superadministradores, cotizaciones de ensayo, vista previa y confirmación separada. [Guía y límites](docs/CFDI-Express-pruebas.md).

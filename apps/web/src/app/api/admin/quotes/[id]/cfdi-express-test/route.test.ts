@@ -105,3 +105,20 @@ it('does not retry an uncertain result',async()=>{
   expect(m.save).not.toHaveBeenCalled()
   expect(m.send).toHaveBeenCalledTimes(3)
 })
+
+it('groups tax-inclusive charges once, rejecting inconsistent totals', () => {
+  const kit = {...q, items:[{qty:3,unitPrice:100}], subtotal:300, rushFee:18, shippingFee:30, iva:48, total:348}
+  const summary = summarizeQuote(kit, true)
+  expect(summary.lines).toHaveLength(1)
+  expect(summary.lines[0]).toMatchObject({quantity:3,unitPrice:100})
+  expect(summary.subtotal).toBe(300)
+  expect(() => summarizeQuote({...kit, total:347}, true)).toThrow()
+})
+it('resolves one active sandbox merchant from the saved test key', async () => {
+  m.config.mockResolvedValue({CFDI_EXPRESS_TEST_KEY:'sk_test_mock'})
+  const merchant = {id:'merchant1',livemode:false,status:'active',csd:{status:'active'}}
+  m.send.mockResolvedValueOnce(Response.json({has_more:false,data:[merchant]}))
+  expect((await post({action:'preview',codes})).status).toBe(200)
+  m.send.mockResolvedValueOnce(Response.json({has_more:false,data:[merchant,merchant]}))
+  expect((await post({action:'preview',codes})).status).toBe(422)
+})

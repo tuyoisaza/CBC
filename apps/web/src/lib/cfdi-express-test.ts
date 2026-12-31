@@ -18,12 +18,13 @@ const quoteShape = z.object({
 })
 export const testInput = z.object({
   action: z.enum(['review', 'preview', 'issue']),
+  grouped: z.boolean().optional(),
   approval: z.string().regex(/^[a-f0-9]{64}$/).optional(),
   codes: z.array(z.object({ product: z.string().regex(/^\d{8}$/), unit: z.string().regex(/^[A-Z0-9]{2,3}$/) }).strict()).max(100).optional(),
 }).strict()
 
 // Never pass customer names, RFCs, order IDs or free text from the CRM to the sandbox.
-export function summarizeQuote(raw: unknown) {
+export function summarizeQuote(raw: unknown, grouped = false) {
   const parsed = quoteShape.safeParse(raw)
   if (!parsed.success) throw new DraftError('Hay renglones incompletos. Revisa cantidades y precios.')
   const q = parsed.data
@@ -53,6 +54,20 @@ export function summarizeQuote(raw: unknown) {
   check(lines.length <= 100 && lines.every(l => l.unitPrice > 0), 'Revisa el número y precio de los conceptos.')
   for (const l of lines) l.unitPrice = Number(l.unitPrice.toFixed(6))
   const net = lines.reduce((n,l) => n + l.quantity * l.unitPrice, 0)
+  if (grouped) {
+    check(kitCount === 1 && !q.extraItems.length, 'Para agrupar se requiere un solo tipo de kit sin extras separados.')
+    const quantity = lines[0].quantity
+    const gross = cents(q.total)
+    const netCents = Math.round(gross / 1.16)
+    const ivaCents = gross - netCents
+    check((cents(net) === gross || cents(net) === netCents) && cents(q.iva) === ivaCents,
+      'El total con cargos o el IVA registrado no coincide con el desglose del kit.')
+    const unitPrice = Number((gross / 116 / quantity).toFixed(6))
+    check(cents(unitPrice * quantity) === netCents && cents(unitPrice * quantity * 0.16) === ivaCents,
+      'El redondeo no permite conciliar este importe en un solo concepto.')
+    return { lines: [{ description: 'Kit de regalo de prueba con cargos incluidos', quantity, unitPrice, ivaRate: 0.16 }],
+      subtotal: netCents / 100, iva: ivaCents / 100, total: gross / 100 }
+  }
   const subtotal = cents(net), iva = cents(net * 0.16)
   check(iva === cents(q.iva) && subtotal + iva === cents(q.total), 'No cuadran subtotal, IVA del 16 % y total. Revisa el redondeo o la tasa antes de continuar.')
   return { lines, subtotal: subtotal / 100, iva: iva / 100, total: cents(q.total) / 100 }
@@ -75,6 +90,23 @@ export function testConfig(config: Record<string, string | undefined>) {
     throw new DraftError('Configura la clave de prueba y el ID de emisor en Configuración → CFDI Express.')
   return { key, merchant }
 }
+export async function resolveTestConfig(config: Record<string, string | undefined>) {
+  if (config.CFDI_EXPRESS_TEST_MERCHANT) return testConfig(config)
+  const { key } = testConfig({ ...config, CFDI_EXPRESS_TEST_MERCHANT: 'auto' })
+  const response = await fetch('https://api.cfdi.express/v1/merchants?status=active&limit=100', {
+    headers: { Authorization: 'Bearer ' + key }, cache: 'no-store', redirect: 'error', signal: AbortSignal.timeout(10000),
+  })
+  if (!response.ok) throw new DraftError('No se pudo consultar el emisor. Revisa la clave de prueba.')
+  const list = z.object({ has_more: z.boolean(), data: z.array(z.object({
+    id: z.string(), livemode: z.literal(false), status: z.string(), csd: z.object({status: z.string()}).nullable(),
+  })) }).safeParse(await response.json())
+  if (!list.success) throw new DraftError('No se confirmó el ambiente de pruebas.')
+  const available = list.data.data.filter(item => item.status === 'active' && item.csd?.status === 'active')
+  if (list.data.has_more || available.length > 1) throw new DraftError('Indica el ID del emisor de prueba en Configuración.')
+  if (!available.length) throw new DraftError('Registra un emisor con certificado vigente en CFDI Express Test.')
+  return testConfig({ ...config, CFDI_EXPRESS_TEST_MERCHANT: available[0].id })
+}
+
 export async function sendTest(body: Invoice, key: string, expected: { subtotal: number; total: number }, issuanceKey?: string) {
   testConfig({ CFDI_EXPRESS_TEST_KEY: key, CFDI_EXPRESS_TEST_MERCHANT: body.merchantId })
   const res = await fetch('https://api.cfdi.express/v1/invoices' + (issuanceKey ? '' : '/preview'), {
